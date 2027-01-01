@@ -46,9 +46,11 @@ const CLI_OPTIONS = {
     { name: 'sm_password', type: 'string' },
     { name: 'smtp_password', type: 'string' },
     { name: 'imap_password', type: 'string' },
-    { name: 'mute', type: 'boolean' },
-    { name: 'once', type: 'boolean' },
-    { name: 'test', type: 'boolean' }
+    // These have no type because for a boolean, args-and-flags treats an explicit false as missing
+    // (https://github.com/sethvincent/args-and-flags/issues/24).
+    { name: 'mute' },
+    { name: 'once' },
+    { name: 'test' }
   ]
 };
 
@@ -157,9 +159,10 @@ function processFlags(flags) {
   }
   CONFIG.smtp.auth.pass = flags.smtp_password || CONFIG.smtp.auth.pass || process.env.SMTP_PASSWORD;
   CONFIG.imap.auth.pass = flags.imap_password || CONFIG.imap.auth.pass || process.env.IMAP_PASSWORD;
-  CONFIG.options.mute = flags.mute !== undefined ? flags.mute : CONFIG.options.mute;
-  CONFIG.options.once = flags.once !== undefined ? flags.once : CONFIG.options.once;
-  CONFIG.options.test = flags.test !== undefined ? flags.test : CONFIG.options.test;
+  // An explicit false is a string here (see CLI_OPTIONS).
+  CONFIG.options.mute = flags.mute !== undefined ? flags.mute !== 'false' : CONFIG.options.mute;
+  CONFIG.options.once = flags.once !== undefined ? flags.once !== 'false' : CONFIG.options.once;
+  CONFIG.options.test = flags.test !== undefined ? flags.test !== 'false' : CONFIG.options.test;
 }
 
 function createIncomingEmailRegExp() {
